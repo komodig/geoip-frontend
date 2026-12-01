@@ -14,6 +14,13 @@ circle.exit:hover {
     stroke: red;
     fill: red;
 }
+rect.hints {
+    stroke: grey;
+    stroke-width: 1;
+    stroke-opacity: 0.4;
+    fill: grey;
+    fill-opacity: 0.2;
+}
 rect.zoom {
     stroke: grey;
     stroke-width: 1;
@@ -22,17 +29,18 @@ rect.zoom {
     fill-opacity: 0.2;
 }
 circle.zoom {
-    stroke: black;
+    stroke: grey;
     stroke-width: 1;
     fill: grey;
     fill-opacity: 0.3;
 }
 path.zoom {
-    stroke: black;
+    stroke: grey;
     stroke-width: 1.5;
 }
 circle.zoom:hover {
-    stroke: white;
+    stroke: cyan;
+    fill: cyan;
 }
 
 /*
