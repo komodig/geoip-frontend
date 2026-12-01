@@ -380,7 +380,8 @@ function prettyDate(timestamp) {
 
 export function createTitle() {
     let container = document.getElementById(CONTAINER_ID);
-    container.appendChild(onelinerTextLayout(515, 12, 0.5, 'click country on map to query detail', 10, "page-hint", "title"));
+    container.appendChild(onelinerTextLayout(87, 18, 0.5, 'zoom', 8, "zoom-hint", "title"));
+    container.appendChild(onelinerTextLayout(450, 12, 0.5, 'click country to query detail  //  hold left button to drag map', 10, "page-hint", "title"));
     container.appendChild(onelinerTextLayout(170, 100, 0.4, 'incoming cyber attacks detected', 52, "page-title", "title"));
 
     ipdata.timestampAPI(1).then(data => {

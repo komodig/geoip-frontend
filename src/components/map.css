@@ -14,6 +14,13 @@ circle.exit:hover {
     stroke: red;
     fill: red;
 }
+rect.zoom {
+    stroke: grey;
+    stroke-width: 1;
+    stroke-opacity: 0.4;
+    fill: grey;
+    fill-opacity: 0.2;
+}
 circle.zoom {
     stroke: black;
     stroke-width: 1;

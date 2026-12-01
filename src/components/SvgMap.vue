@@ -21,6 +21,7 @@
                 v-on:click="dockCountry(path)",
             )
 
+        rect.zoom(x="86", y="16", :width="28", :height="58", rx="10")
         path.zoom(d="M 100 37 l 0 6")
         path.zoom(d="M 97 40 l 6 0")
         path.zoom(d="M 97 60 l 6 0")
