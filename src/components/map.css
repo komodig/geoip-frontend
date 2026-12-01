@@ -27,15 +27,6 @@ path.zoom {
 circle.zoom:hover {
     stroke: white;
 }
-polygon.move {
-    stroke: black;
-    stroke-width: 1;
-    fill: grey;
-    fill-opacity: 0.3;
-}
-polygon.move:hover {
-    stroke: white;
-}
 
 /*
  * water: a plain rect behind the map so the background can be faded with a
@@ -92,6 +83,21 @@ polygon.move:hover {
  */
 #world-map.focus-mode > g {
     transition: transform 900ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/*
+ * drag to pan (startDrag in SvgMap.vue): while the left button is held the
+ * map follows the mouse directly, so the transition is switched off.
+ * has to stay below the focus-mode rule above to win over it
+ */
+#ocean, #world-map > g {
+    cursor: grab;
+}
+#world-map.dragging, #world-map.dragging * {
+    cursor: grabbing;
+}
+#world-map.dragging > g {
+    transition: none;
 }
 
 /*

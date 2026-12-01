@@ -10,8 +10,8 @@
         ref="svg",
         id="world-map",
     )
-        rect#ocean(x="0", y="0", :width="viewBoxW", :height="viewBoxH")
-        g(:style="mapTransform" ref="g")
+        rect#ocean(x="0", y="0", :width="viewBoxW", :height="viewBoxH", v-on:mousedown="onMapMouseDown")
+        g(:style="mapTransform" ref="g" v-on:mousedown="onMapMouseDown")
             SvgMapPath(
                 v-for="path in nations",
                 :key="path.id",
@@ -26,10 +26,6 @@
         path.zoom(d="M 97 60 l 6 0")
         circle.zoom(cx="100" cy="40" r="7" v-on:click="zoomIn")
         circle.zoom(cx="100" cy="60" r="7" v-on:click="zoomOut")
-        polygon.move(points="120,42 140,50 120,58" v-on:click="moveLeft")
-        polygon.move(points="80,42 60,50 80,58" v-on:click="moveRight")
-        polygon.move(points="90,25 110,25 100,10" v-on:click="moveUp")
-        polygon.move(points="90,75 110,75 100,90" v-on:click="moveDown")
         path.exit(d="M 1100 34 l 0 12" transform="rotate(45 1100 40)")
         path.exit(d="M 1094 40 l 12 0" transform="rotate(45 1100 40)")
         circle.exit(cx="1100" cy="40" r="10" v-on:click="undockCountry")
@@ -92,6 +88,9 @@ import {classHighlight,
     unfocusColors,
     countryCenter,
     visibleCenterPoint,
+    startDrag,
+    stopDrag,
+    isDragging,
     FOCUS_FADE_MS,
     preInitHostEntries,
     preInitStatEntries,
@@ -105,7 +104,6 @@ import {classHighlight,
 
 // one zoom "step" of the +/- buttons; click-locking zooms in by 4 of them
 const ZOOM_STEP = 0.2;
-const PAN_STEP = 50;
 const MIN_SCALE = 0.2;
 const FOCUS_ZOOM_STEPS = 4;
 
@@ -158,6 +156,9 @@ export default {
         countryStats = preInitStatEntries();
         pagination = preInitPaginEntries();
         },
+    beforeUnmount() {
+        stopDrag();
+    },
     methods: {
         applyView(scale, transX, transY) {
             // one assignment point for the whole view; css animates the rest
@@ -175,26 +176,14 @@ export default {
                 c.x - (c.x - this.transX) * next / this.scale,
                 c.y - (c.y - this.transY) * next / this.scale);
         },
-        panBy(dx, dy) {
-            this.applyView(this.scale, this.transX + dx, this.transY + dy);
-        },
         zoomIn() {
             this.zoomBy(ZOOM_STEP);
         },
         zoomOut() {
             this.zoomBy(-ZOOM_STEP);
         },
-        moveRight() {
-            this.panBy(PAN_STEP, 0);
-        },
-        moveLeft() {
-            this.panBy(-PAN_STEP, 0);
-        },
-        moveDown() {
-            this.panBy(0, -PAN_STEP);
-        },
-        moveUp() {
-            this.panBy(0, PAN_STEP);
+        onMapMouseDown(ev) {
+            startDrag(ev, this.transX, this.transY, (x, y) => this.applyView(this.scale, x, y));
         },
         focusCountry(name) {
             let center = countryCenter(name);
@@ -231,6 +220,9 @@ export default {
             this.hasNextPage = false;
         },
         show(ev, el) {
+            // countries crossed while dragging are not highlighted
+            if(isDragging())
+                return;
             // the host list of a hovered country always starts at page 1;
             // while a country is docked hovering does not change the list
             if(!anythingDocked())

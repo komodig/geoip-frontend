@@ -493,6 +493,88 @@ export function visibleCenterPoint(fallbackX, fallbackY) {
     return {"x": p.x, "y": p.y};
 }
 
+// mouse travel (in screen pixels) before a press counts as a drag and not a click
+const DRAG_THRESHOLD = 4;
+const DRAGGING_CLASS = "dragging";
+
+// state of a running left-button drag of the map, null otherwise
+let drag = null;
+
+export function startDrag(ev, transX, transY, onPan) {
+    /*
+     * pan the map by holding the left mouse button. onPan(transX, transY)
+     * receives the new translation (in map units) on every mouse move.
+     * move/up are tracked on window, so the drag keeps going when the
+     * pointer leaves the svg or crosses the menus
+     */
+    if(ev.button !== 0)
+        return;
+    let ctm = document.getElementById(CONTAINER_ID).getScreenCTM();
+    if(!ctm)
+        return;
+    ev.preventDefault();  // no text selection / native image drag
+
+    stopDrag();  // never stack listeners of an unfinished drag
+    drag = {
+        startX: ev.clientX,
+        startY: ev.clientY,
+        transX: transX,
+        transY: transY,
+        // client pixels per map unit, see visibleCenterPoint()
+        pxPerUnit: ctm.a,
+        moved: false,
+        onPan: onPan,
+    };
+    window.addEventListener("mousemove", onDrag);
+    window.addEventListener("mouseup", endDrag);
+}
+
+function onDrag(ev) {
+    if(!drag)
+        return;
+    let dx = ev.clientX - drag.startX;
+    let dy = ev.clientY - drag.startY;
+    if(!drag.moved) {
+        if(Math.hypot(dx, dy) < DRAG_THRESHOLD)
+            return;
+        drag.moved = true;
+        // the view has to follow the mouse directly, without the css transition
+        document.getElementById(CONTAINER_ID).classList.add(DRAGGING_CLASS);
+    }
+    drag.onPan(drag.transX + dx / drag.pxPerUnit, drag.transY + dy / drag.pxPerUnit);
+}
+
+function endDrag() {
+    let moved = drag && drag.moved;
+    stopDrag();
+    if(!moved)
+        return;
+
+    // the click following a drag must not dock the country under the mouse
+    let swallow = (e) => e.stopPropagation();
+    window.addEventListener("click", swallow, {capture: true, once: true});
+    setTimeout(() => window.removeEventListener("click", swallow, {capture: true}), 0);
+}
+
+export function stopDrag() {
+    /*
+     * ends a drag without further side effects, e.g. when the map is unmounted
+     */
+    window.removeEventListener("mousemove", onDrag);
+    window.removeEventListener("mouseup", endDrag);
+    if(drag && drag.moved) {
+        let container = document.getElementById(CONTAINER_ID);
+        if(container)
+            container.classList.remove(DRAGGING_CLASS);
+    }
+    drag = null;
+}
+
+export function isDragging() {
+    // true once the mouse has moved far enough for the press to be a drag
+    return drag !== null && drag.moved;
+}
+
 export function dockedCountry() {
     return sessionStorage.getItem(DOCKED_NAME);
 }
