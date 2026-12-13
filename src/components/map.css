@@ -21,6 +21,24 @@ rect.hints {
     fill: grey;
     fill-opacity: 0.2;
 }
+rect.analytics {
+    stroke: grey;
+    stroke-width: 1;
+    stroke-opacity: 0.4;
+    fill: grey;
+    fill-opacity: 0.2;
+}
+rect.analytics:hover {
+    stroke: magenta;
+    fill: magenta;
+}
+path.analytics {
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-opacity: 0.6;
+    fill: none;
+}
 rect.zoom {
     stroke: grey;
     stroke-width: 1;

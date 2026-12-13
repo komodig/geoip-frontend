@@ -22,6 +22,9 @@
             )
 
         rect.hints(x="440", y="12", :width="282", :height="18", rx="10")
+        rect.analytics(x="80", y="500", :width="50", :height="50", rx="10")
+        path.analytics(d="M 88 508 L 88 542 L 122 542", stroke="#666666")
+        path.analytics(d="M 89.8 536.6 L 96.1 526.8 L 100.5 533.1 L 109.5 514.3 L 116.6 527.7 L 120.2 524.1", stroke="#b03cc8")
         rect.zoom(x="86", y="16", :width="28", :height="58", rx="10")
         path.zoom(d="M 100 37 l 0 6")
         path.zoom(d="M 97 40 l 6 0")
