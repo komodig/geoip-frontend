@@ -39,6 +39,12 @@ path.analytics {
     stroke-opacity: 0.6;
     fill: none;
 }
+path.analytics.axes {
+    stroke: #666666;
+}
+path.analytics.graph {
+    stroke: #b03cc8;
+}
 rect.zoom {
     stroke: grey;
     stroke-width: 1;
