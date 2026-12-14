@@ -21,28 +21,28 @@ rect.hints {
     fill: grey;
     fill-opacity: 0.2;
 }
-rect.analytics {
+.analytics rect {
     stroke: grey;
     stroke-width: 1;
     stroke-opacity: 0.4;
     fill: grey;
     fill-opacity: 0.2;
 }
-rect.analytics:hover {
+.analytics:hover rect {
     stroke: magenta;
     fill: magenta;
 }
-path.analytics {
+.analytics path {
     stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-opacity: 0.6;
     fill: none;
 }
-path.analytics.axes {
+.analytics .axes {
     stroke: #666666;
 }
-path.analytics.graph {
+.analytics .graph {
     stroke: #b03cc8;
 }
 rect.zoom {

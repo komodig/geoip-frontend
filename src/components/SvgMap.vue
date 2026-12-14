@@ -22,9 +22,10 @@
             )
 
         rect.hints(x="440", y="12", :width="282", :height="18", rx="10")
-        rect.analytics(x="80", y="470", :width="50", :height="50", rx="10" v-on:click="openAnalytics")
-        path.analytics.axes(d="M 88 478 L 88 512 L 122 512")
-        path.analytics.graph(d="M 89.8 506.6 L 96.1 496.8 L 100.5 503.1 L 109.5 484.3 L 116.6 497.7 L 120.2 494.1")
+        g.analytics(v-on:click="openAnalytics")
+            rect(x="80", y="470", :width="50", :height="50", rx="10")
+            path.axes(d="M 88 478 L 88 512 L 122 512")
+            path.graph(d="M 89.8 506.6 L 96.1 496.8 L 100.5 503.1 L 109.5 484.3 L 116.6 497.7 L 120.2 494.1")
         rect.zoom(x="86", y="16", :width="28", :height="58", rx="10")
         path.zoom(d="M 100 37 l 0 6")
         path.zoom(d="M 97 40 l 6 0")
