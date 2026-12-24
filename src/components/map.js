@@ -703,16 +703,22 @@ export function preInitPaginEntries() {
 }
 
 function initCountryColors() {
-    let countries = document.getElementsByClassName("SvgMapPath");
+    let paths = document.getElementsByClassName("SvgMapPath");
+    let countries = [];
+
+    // make sure countries with multiple paths are only used once
+    for(let x = 0; x < paths.length; x++) {
+        let cname = paths[x].firstChild.className.baseVal;
+        if(!countries.includes(cname))
+            countries.push(cname);
+    }
+
     for(let x = 0; x < countries.length; x++) {
-        let cname = countries[x].firstChild.className.baseVal;
-        let val = sessionStorage.getItem(SESSION_RGB_PREFIX + cname.replace(/\ /g, "-"));
-        if(val == null) {
-            weightedCountryColor(cname).then((rgb_str) => {
-                sessionStorage.setItem(SESSION_RGB_PREFIX + cname.replace(/\ /g, "-"), rgb_str);
-                colorizeCountry(cname);
-            })
-        }
+        let citem = SESSION_RGB_PREFIX + countries[x].replace(/\ /g, "-");
+        weightedCountryColor(countries[x]).then((rgb_str) => {
+            sessionStorage.setItem(citem, rgb_str);
+            colorizeCountry(countries[x]);
+        })
     }
 }
 
