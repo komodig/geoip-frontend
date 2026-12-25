@@ -2,11 +2,12 @@
     <SvgMap />
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import SvgMap from './components/SvgMap.vue'
-import {createTitle, initPage} from "./components/map.js"
+import {createTitle, initPage} from "./components/map.ts"
 
-export default {
+export default defineComponent({
     name: 'App',
     components: {
         SvgMap
@@ -15,7 +16,7 @@ export default {
         initPage();
         createTitle();
     },
-}
+})
 </script>
 
 <style>

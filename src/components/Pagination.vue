@@ -7,16 +7,17 @@ polygon(
 )
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
 
-export default {
+export default defineComponent({
     name: 'Pagination',
     props: {
         id: String,
         class: String,
         points: String,
     },
-};
+});
 </script>
 
 <style>

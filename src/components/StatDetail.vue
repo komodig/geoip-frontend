@@ -6,15 +6,16 @@ tspan(
 )
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
 
-export default {
+export default defineComponent({
     name: 'StatDetail',
     props: {
         id: String,
         class: String,
     },
-};
+});
 </script>
 
 <style>

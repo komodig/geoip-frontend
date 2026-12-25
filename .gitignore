@@ -29,4 +29,5 @@ node_modules
 *.sln
 *.sw?
 hosts_config.js
+hosts_config.ts
 jsconfig.json

@@ -8,15 +8,17 @@ g.SvgMapPath
     )
 </template>
 
-<script>
-export default {
+<script lang="ts">
+import { defineComponent } from "vue";
+
+export default defineComponent({
     name: 'SvgMapPath',
     props: {
         id: String,
         class: String,
         d: String,
     },
-};
+});
 </script>
 
 <style scoped>

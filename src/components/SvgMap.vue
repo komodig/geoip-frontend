@@ -78,12 +78,13 @@
             )
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
 import SvgMapPath from "./SvgMapPath.vue";
 import HostDetail from "./HostDetail.vue";
 import StatDetail from "./StatDetail.vue";
 import Pagination from "./Pagination.vue";
-import * as svg_data from "./world.js";
+import * as svg_data from "./world.ts";
 import {classHighlight,
     classReset,
     classDockUndock,
@@ -106,7 +107,15 @@ import {classHighlight,
     retrieveHostPage,
     createRetrieveMoreDetail,
     NMAP_ID,
-} from "./map.js"
+    requireElement,
+} from "./map.ts"
+import type { HostPage, Nation, PageDirection, PaginationEntry, TspanEntry } from "./types.ts";
+
+interface View {
+    scale: number;
+    transX: number;
+    transY: number;
+}
 
 
 // one zoom "step" of the +/- buttons; click-locking zooms in by 4 of them
@@ -114,12 +123,12 @@ const ZOOM_STEP = 0.2;
 const MIN_SCALE = 0.2;
 const FOCUS_ZOOM_STEPS = 4;
 
-let countryHosts = [];
-let countryStats = [];
-let pagination = [];
-let hostDetailAPIs =  [{"id": NMAP_ID}];
+let countryHosts: TspanEntry[] = [];
+let countryStats: TspanEntry[] = [];
+let pagination: PaginationEntry[] = [];
+let hostDetailAPIs: TspanEntry[] =  [{"id": NMAP_ID}];
 
-export default {
+export default defineComponent({
     name: 'SvgMap',
     components: {
         SvgMapPath,
@@ -140,8 +149,8 @@ export default {
             stats: countryStats,
             pagenav: pagination,
             details: hostDetailAPIs,
-            savedView: null,
-            focusTimer: null,
+            savedView: null as View | null,
+            focusTimer: undefined as ReturnType<typeof setTimeout> | undefined,
             // pagination state of the host list shown in the right menu
             page: 1,
             hasPrevPage: false,
@@ -158,7 +167,7 @@ export default {
             return {transform: `translate(${this.transX}px, ${this.transY}px) scale(${this.scale})`};
         },
     },
-    setup(props) {
+    setup() {
         countryHosts = preInitHostEntries();
         countryStats = preInitStatEntries();
         pagination = preInitPaginEntries();
@@ -167,13 +176,13 @@ export default {
         stopDrag();
     },
     methods: {
-        applyView(scale, transX, transY) {
+        applyView(scale: number, transX: number, transY: number) {
             // one assignment point for the whole view; css animates the rest
             this.scale = scale;
             this.transX = transX;
             this.transY = transY;
         },
-        zoomBy(delta) {
+        zoomBy(delta: number) {
             /*
              * zoom around the middle of the screen, so whatever the user is looking at stays put
              */
@@ -189,10 +198,10 @@ export default {
         zoomOut() {
             this.zoomBy(-ZOOM_STEP);
         },
-        onMapMouseDown(ev) {
+        onMapMouseDown(ev: MouseEvent) {
             startDrag(ev, this.transX, this.transY, (x, y) => this.applyView(this.scale, x, y));
         },
-        focusCountry(name) {
+        focusCountry(name: string) {
             let center = countryCenter(name);
             if(!center)
                 return;
@@ -208,7 +217,7 @@ export default {
                 this.applyView(next, c.x - center.x * next, c.y - center.y * next);
             }, FOCUS_FADE_MS);
         },
-        unfocusCountry(name) {
+        unfocusCountry(name: string) {
             clearTimeout(this.focusTimer);
             unfocusColors(name);
             if(this.savedView) {
@@ -216,7 +225,7 @@ export default {
                 this.savedView = null;
             }
         },
-        setPageInfo(info) {
+        setPageInfo(info: HostPage) {
             this.page = info.page;
             this.hasPrevPage = info.previous !== null;
             this.hasNextPage = info.next !== null;
@@ -226,7 +235,7 @@ export default {
             this.hasPrevPage = false;
             this.hasNextPage = false;
         },
-        show(ev, el) {
+        show(ev: MouseEvent, el: Nation) {
             // countries crossed while dragging are not highlighted
             if(isDragging())
                 return;
@@ -237,22 +246,22 @@ export default {
             classHighlight(ev, el.d, el.class, this.transX, this.transY, this.fontSize,
                 (info) => this.setPageInfo(info));
         },
-        reset(el) {
+        reset(el: Nation) {
             classReset(el.class);
         },
         openAnalytics() {
             window.open("https://tentakel.net:8080/analytics/");
         },
-        toggleFocused(el) {
-            let state = classDockUndock(el.class);
+        toggleFocused(name: string) {
+            let state = classDockUndock(name);
             if(state.docked)
                 this.focusCountry(state.name);
             else
                 this.unfocusCountry(state.name);
         },
-        dockCountry(el) {
+        dockCountry(el: Nation) {
             if(!anythingDocked()) {
-                this.toggleFocused(el);
+                this.toggleFocused(el.class);
                 unhideExit();
             }
         },
@@ -261,20 +270,22 @@ export default {
             hideExit();
             this.resetPaging();
         },
-        hostDetailBox(tspan) {
-            createRetrieveMoreDetail(document.getElementById(tspan.id).getAttribute("addr"), 12, tspan.id);
+        hostDetailBox(tspan: TspanEntry) {
+            let addr = requireElement(tspan.id).getAttribute("addr");
+            if(addr)
+                createRetrieveMoreDetail(addr, 12, tspan.id);
         },
-        detailBox(ev, tspan) {
-            createRetrieveHostDetail(ev, document.getElementById(tspan.id).textContent, 12);
+        detailBox(ev: MouseEvent, tspan: TspanEntry) {
+            createRetrieveHostDetail(ev, requireElement(tspan.id).textContent, 12);
         },
-        enterTspan(tspan) {
-            document.getElementById(tspan.id).setAttribute("text-decoration", "underline");
+        enterTspan(tspan: TspanEntry) {
+            requireElement(tspan.id).setAttribute("text-decoration", "underline");
         },
-        leaveTspan(tspan) {
-            document.getElementById(tspan.id).setAttribute("text-decoration", "none");
+        leaveTspan(tspan: TspanEntry) {
+            requireElement(tspan.id).setAttribute("text-decoration", "none");
         },
-        pagemove(dir) {
-            let target;
+        pagemove(dir: PageDirection) {
+            let target: number;
             if(dir == "left") {
                 if(!this.hasPrevPage)
                     return;
@@ -298,16 +309,17 @@ export default {
 
             // the nav buttons can only be reached with a country docked,
             // otherwise leaving the country hides the whole menu
-            if(!anythingDocked())
+            let docked = dockedCountry();
+            if(!docked)
                 return;
 
-            retrieveHostPage(dockedCountry(), target, this.fontSize).then((info) => {
+            retrieveHostPage(docked, target, this.fontSize).then((info) => {
                 if(info)
                     this.setPageInfo(info);
             });
         }
     },
-};
+});
 </script>
 
 <style src="./map.css"></style>
