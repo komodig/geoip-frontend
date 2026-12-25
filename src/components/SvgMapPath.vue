@@ -3,7 +3,7 @@ g.SvgMapPath
     path(
         :d="d",
         :id="id",
-        :class="class",
+        :data-country="class",
         ref="path",
     )
 </template>

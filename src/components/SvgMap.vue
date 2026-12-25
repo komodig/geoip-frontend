@@ -15,6 +15,7 @@
             SvgMapPath(
                 v-for="path in nations",
                 :key="path.id",
+                v-memo="[]",
                 v-bind="path",
                 v-on:mouseenter="show($event, path)",
                 v-on:mouseleave="reset(path)",
@@ -264,7 +265,7 @@ export default {
             createRetrieveMoreDetail(document.getElementById(tspan.id).getAttribute("addr"), 12, tspan.id);
         },
         detailBox(ev, tspan) {
-            createRetrieveHostDetail(ev, document.getElementById(tspan.id).innerHTML, 12);
+            createRetrieveHostDetail(ev, document.getElementById(tspan.id).textContent, 12);
         },
         enterTspan(tspan) {
             document.getElementById(tspan.id).setAttribute("text-decoration", "underline");

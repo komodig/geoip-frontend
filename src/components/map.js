@@ -87,7 +87,7 @@ function onelinerTextLayout(x, y, opacity, name, fontSize, textId, classId) {
     text.setAttribute("x", x + fontSize/2);
     text.setAttribute("y", y + fontSize*1.2);
     text.setAttribute("font-size", fontSize);
-    text.innerHTML = name;
+    text.textContent = name;
     text.setAttribute("fill-opacity", opacity);
 
     return text;
@@ -104,7 +104,7 @@ function createTextLayout(x, y, textArr, fontSize, textId) {
         row.setAttribute("x", x + fontSize/2);
         row.setAttribute("y", y + fontSize+fontSize*1.2*i);
         row.setAttribute("font-size", fontSize);
-        row.innerHTML = textArr[i];
+        row.textContent = textArr[i];
         text.appendChild(row);
     }
 
@@ -114,7 +114,7 @@ function createTextLayout(x, y, textArr, fontSize, textId) {
 function useTextLayout(x, y, textArr, fontSize, textId) {
     /*
      * re-use static text->tspan (or whatever) elements
-     * by filling-in content (i.e. innerHTML) from REST-API
+     * by filling-in content (i.e. textContent) from REST-API
      * and switch element from hidden to visible
      * useful for elements defined with events in SvgMap.vue
      */
@@ -124,7 +124,7 @@ function useTextLayout(x, y, textArr, fontSize, textId) {
     text.style.visibility = "visible";
     let children = Array.from(text.children);
     for(let i=0; i < children.length; i++) {
-        children[i].innerHTML = (textArr[i] ? textArr[i] : "");
+        children[i].textContent = (textArr[i] ? textArr[i] : "");
         children[i].setAttribute("font-size", fontSize);
         children[i].setAttribute("x", x + fontSize/2);
         children[i].setAttribute("dy", fontSize*1.1);
@@ -448,7 +448,9 @@ export function unfocusColors(name) {
 }
 
 function countryPaths(name) {
-    return Array.from(document.getElementsByClassName(name));
+    // exact match on the full name: a class lookup for "Guinea" would also
+    // return "Equatorial Guinea" and "Papua New Guinea"
+    return Array.from(document.querySelectorAll(`[data-country="${CSS.escape(name)}"]`));
 }
 
 export function countryCenter(name) {
@@ -588,14 +590,10 @@ export function anythingDocked() {
 }
 
 export function classHighlight(ev, dim, name, transX, transY, fontSize, onPage) {
-    let country = document.getElementsByClassName(name);
-
     if(anythingDocked())
         return;
 
-    for(let i = 0; country[i] != null; i += 1) {
-        country[i].style.fill = "rgb(140,91,158)";
-    }
+    countryPaths(name).forEach(p => p.style.fill = "rgb(140,91,158)");
     /* get mouse coordinates (slightly modificated) */
     let x = (ev.clientX + transX) * 0.5;
     let y = (ev.clientY + transY) * 0.5;
@@ -645,10 +643,7 @@ export function classReset(name) {
 
 function colorizeCountry(name) {
     let str_rgb_color = sessionStorage.getItem(SESSION_RGB_PREFIX + name.replace(/\ /g, "-"));
-    let country = document.getElementsByClassName(name);
-    for(let x = 0; country[x] != null; x += 1) {
-        country[x].style.fill = str_rgb_color;
-    }
+    countryPaths(name).forEach(p => p.style.fill = str_rgb_color);
 }
 
 async function weightedCountryColor(name) {
@@ -703,12 +698,12 @@ export function preInitPaginEntries() {
 }
 
 function initCountryColors() {
-    let paths = document.getElementsByClassName("SvgMapPath");
+    let paths = document.querySelectorAll("[data-country]");
     let countries = [];
 
     // make sure countries with multiple paths are only used once
     for(let x = 0; x < paths.length; x++) {
-        let cname = paths[x].firstChild.className.baseVal;
+        let cname = paths[x].dataset.country;
         if(!countries.includes(cname))
             countries.push(cname);
     }
