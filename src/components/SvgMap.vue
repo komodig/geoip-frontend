@@ -109,13 +109,7 @@ import {classHighlight,
     NMAP_ID,
     requireElement,
 } from "./map.ts"
-import type { HostPage, Nation, PageDirection, PaginationEntry, TspanEntry } from "./types.ts";
-
-interface View {
-    scale: number;
-    transX: number;
-    transY: number;
-}
+import type { HostPage, Nation, PageDirection, PaginationEntry, TspanEntry, View } from "./types.ts";
 
 
 // one zoom "step" of the +/- buttons; click-locking zooms in by 4 of them

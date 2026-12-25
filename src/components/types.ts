@@ -83,3 +83,10 @@ export interface DockState {
     docked: boolean;
     name: string;
 }
+
+export interface View {
+    scale: number;
+    transX: number;
+    transY: number;
+}
+
